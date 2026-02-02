@@ -108,3 +108,71 @@ hs.hotkey.bind(HYPER, "K", function()
   f.y = f.y - 50
   win:setFrame(f)
 end)
+
+hs.hotkey.bind(HYPER, "A", function()
+    local wf = hs.window.filter.defaultCurrentSpace
+    local windows = wf:getWindows()
+    if #windows > 1 then
+        windows[2]:focus() -- Focus the 'next' window in the stack
+    end
+end)
+
+-- 1. Create a filter for windows on the current screen/space
+local wf = hs.window.filter.new():setCurrentSpace(true):setDefaultFilter{}
+
+local function cycleWindows()
+  local windows = wf:getWindows()
+  if #windows <= 1 then return end
+  local pick = false
+  local targetWindow = windows[1]
+  local currentWindow = hs.window.frontmostWindow()
+  for i, w in ipairs(windows) do
+    if w:id() == currentWindow:id() then
+      print("i", i)
+      pick = true
+    elseif pick then
+      targetWindow = w
+    end
+  end
+  targetWindow:focus()
+end
+
+-- 3. Bind to your Mouse Button (e.g., Button 4)
+hs.hotkey.bind(HYPER, "B", function()
+    cycleWindows()
+end)
+
+local function previousWindow()
+    currentWindow = hs.window.frontmostWindow()
+      local windows = wf:getWindows()
+      local targetWindow = windows[#windows]
+      if #windows <= 1 then return end
+      for i, w in ipairs(windows) do
+        if targetWindow:id() == currentWindow:id() then
+          targetWindow = w
+          break
+        end
+        targetWindow = w
+      end
+    targetWindow:focus()
+end
+
+hs.hotkey.bind(HYPER, "A", function()
+  previousWindow()
+end)
+
+swa2 = hs.eventtap.event.properties.scrollWheelEventDeltaAxis2
+tap = hs.eventtap.new({hs.eventtap.event.types.scrollWheel}, function(event)
+  deltaAxis2 = event:getProperty(swa2)
+  if deltaAxis2 == 0 then
+    return
+  end
+  local c = hs.spaces.focusedSpace() + deltaAxis2
+  if c < 1 then return end
+  print(c)
+  if deltaAxis2 == -1 then
+    hs.spaces.gotoSpace(c - 1)
+  elseif deltaAxis2 == 1 then
+  end
+end)
+tap:start()
