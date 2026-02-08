@@ -7,12 +7,32 @@ hs.hotkey.bind(HYPER, "R", function()
   hs.reload()
 end)
 
+local function nextValue(list, value, lmb)
+  if value then
+    for i, n in ipairs(list) do
+      if i > 1 and lmb(list[i - 1]) == lmb(value) then
+        return n
+      end
+    end
+  end
+  return list[1] 
+end
+
+local function windowId(w)
+  return w:id()
+end
+
 local function switchTo(applicationName)
   local t = hs.application.get(applicationName)
   if t then
+    if t:pid() == hs.application.frontmostApplication():pid() then
+      w = nextValue(t:allWindows(), t:focusedWindow(), windowId)
+      w:focus()
+    end
     t:activate()
   end
 end
+
 hs.hotkey.bind(HYPER, "T", function()
   switchTo("iTerm2")
 end)
