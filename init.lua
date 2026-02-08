@@ -1,7 +1,27 @@
 local math = require("hs.math")
-
+hs.application.enableSpotlightForNameSearches(true)
 HYPER = { "cmd", "alt", "ctrl", "shift" }
 MEH = { "alt", "ctrl", "shift" }
+
+hs.hotkey.bind(HYPER, "R", function()
+  hs.reload()
+end)
+
+local function switchTo(applicationName)
+  local t = hs.application.get(applicationName)
+  if t then
+    t:activate()
+  end
+end
+hs.hotkey.bind(HYPER, "T", function()
+  switchTo("iTerm2")
+end)
+hs.hotkey.bind(HYPER, "W", function()
+  switchTo("Google Chrome")
+end)
+hs.hotkey.bind(HYPER, "D", function()
+  switchTo("code")
+end)
 
 local GRID_STEP = 1
 local SIZE_PERCENT = 0.05
@@ -20,10 +40,6 @@ local function growAxis(frame, posKey, sizeKey)
   frame[sizeKey] = size + 2 * delta
 end
 
-hs.hotkey.bind(HYPER, "R", function()
-  hs.reload()
-end)
-hs.alert.show("Config loaded")
 
 --- change window size using arrows
 hs.window.animationDuration = 0.1
@@ -128,7 +144,6 @@ local function cycleWindows()
   local currentWindow = hs.window.frontmostWindow()
   for i, w in ipairs(windows) do
     if w:id() == currentWindow:id() then
-      print("i", i)
       pick = true
     elseif pick then
       targetWindow = w
@@ -157,6 +172,7 @@ local function previousWindow()
     targetWindow:focus()
 end
 
+-- 3. Bind to your Mouse Button (e.g., Button 4)
 hs.hotkey.bind(HYPER, "A", function()
   previousWindow()
 end)
@@ -176,3 +192,5 @@ tap = hs.eventtap.new({hs.eventtap.event.types.scrollWheel}, function(event)
   end
 end)
 tap:start()
+
+hs.alert.show("Config loaded")
